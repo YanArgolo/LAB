@@ -1,0 +1,7 @@
+/* Isso faz os links dentro dos botões ficarem bonitos */
+.botoes a {
+    text-decoration: none; /* Tira o sublinhado */
+    color: white;          /* Texto branco */
+    padding: 10px 15px;    /* Espaço interno */
+    border-radius: 5px;    /* Bordas arredondadas */
+}

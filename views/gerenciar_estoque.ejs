@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciar Estoque</title>
+    <style>
+        .container { margin: auto; width: 600px; display: flex; flex-direction: column; gap: 30px; }
+        .form { border: 1px solid #ccc; padding: 20px; border-radius: 5px; box-shadow: 3px 3px rgba(109, 109, 109, 0.26); }
+        .cabec h2 { text-align: center; margin-bottom: 20px; }
+        p { margin-bottom: 15px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        a{ text-decoration: none; color: #007bff; }
+        a:hover {text-decoration: underline; color: #218838;}
+        button { padding: 10px 15px; color: white; border: none; border-radius: 5px; cursor: pointer; width: 20vh; display: flex; justify-content: center; margin: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="menu" style="text-align: center; margin-bottom: 20px;">
+        <a href="/listar_carros">Voltar para a Lista</a>
+    </div>
+
+    <div class="container" style="display: flex; flex-direction: column; gap: 30px;">
+
+        <div class="vender_carro">
+            <div class="form" style="border-left: 5px solid orange;">
+                <form method="post" action="/vender_carro"> 
+                    <div class="cabec">
+                        <h2>Vender Carro (Baixa no Estoque)</h2>
+                    </div>
+                    <p>Marca <input type="text" name="marca" required></p>
+                    <p>Modelo <input type="text" name="modelo" required></p>
+                    <p>Ano <input type="number" name="ano" required></p>
+                    <button type="submit" style="background-color: orange;">Vender Carro</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="atualizar_carro">
+            <div class="form" style="border-left: 5px solid blue;">
+                <form method="post" action="/atualizar_carro">
+                    <div class="cabec">
+                        <h2>Atualizar Dados</h2>
+                    </div>
+                    <p><strong>Buscar por:</strong></p>
+                    <p>Marca Antiga <input type="text" name="marca_antiga" required></p>
+                    <p>Modelo Antigo <input type="text" name="modelo_antigo" required></p>
+                    <p>Ano Antigo <input type="number" name="ano_antigo" required></p>
+                    
+                    <hr>
+                    <p><strong>Novos Dados (Preencha só o que mudar):</strong></p>
+                    <p>Nova Marca <input type="text" name="marca_nova"></p>
+                    <p>Novo Modelo <input type="text" name="modelo_novo"></p>
+                    <p>Novo Ano <input type="number" name="ano_novo"></p>
+                    <p>Nova Quantidade <input type="number" name="nova_quantidade"></p>
+                    
+                    <button type="submit" style="background-color: blue;">Atualizar Carro</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="remover_carro">
+            <div class="form" style="border-left: 5px solid red;">
+                <form method="post" action="/remover_carro">
+                    <div class="cabec">
+                        <h2>Remover do Sistema (Excluir)</h2>
+                    </div>
+                    <p>Marca <input type="text" name="marca" required></p>
+                    <p>Modelo <input type="text" name="modelo" required></p>
+                    <p>Ano <input type="number" name="ano" required></p>
+                    <button type="submit" style="background-color: red;">Excluir Carro</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

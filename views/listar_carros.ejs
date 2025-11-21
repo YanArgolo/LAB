@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque de Carros</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0; /* Fundo cinza claro */
+    display: flex;
+    justify-content: center;
+    padding-top: 50px;
+}
+
+.pagina-principal {
+    background-color: white;
+    width: 800px; /* Largura fixa para ficar centralizado */
+    padding: 30px;
+    border: 1px solid #ccc;
+    box-shadow: 5px 5px 15px rgba(0,0,0,0.1); /* Sombra leve */
+}
+
+/* Cabeçalho e Links */
+.cabecalho {
+    display: flex;
+    justify-content: space-between; /* Título na esq, links na dir */
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.links-topo a {
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.links-topo a:hover {
+    text-decoration: underline;
+    color: #007bff;
+}
+
+/* Botões */
+.botoes {
+    margin: 20px 0;
+}
+
+.btn {
+    text-decoration: none;
+    padding: 10px 20px;
+    color: white;
+    border-radius: 5px;
+    margin-right: 10px;
+    font-weight: bold;
+}
+
+.btn-azul { background-color: #007bff; }
+.btn-azul:hover { background-color: #0056b3; }
+.btn-cinza { background-color: #6c757d; }
+.btn-cinza:hover { background-color: #5a6268; }
+
+/* Tabela */
+.tabela-carros {
+    width: 100%;
+    border-collapse: collapse; /* Junta as bordas */
+    margin-top: 20px;
+}
+
+.tabela-carros th, .tabela-carros td {
+    border: 1px solid #ddd; /* Borda cinza em cada célula */
+    padding: 12px;
+    text-align: left;
+}
+
+.tabela-carros th {
+    background-color: #f2f2f2; /* Cabeçalho cinza */
+    color: #333;
+}
+    </style>
+</head>
+<body>
+
+    <div class="pagina-principal">
+        
+        <div class="cabecalho">
+            <h1>Estoque de Carros</h1>
+            <div class="links-topo">
+                <a href="/pag_login">Finalizar sessão</a>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="botoes">
+            <a href="/abrir_cadastro" class="btn btn-azul">Adicionar Carro</a>
+            <a href="/abrir_gerencia" class="btn btn-cinza">Gerenciar Estoque</a>
+        </div>
+
+        <table class="tabela-carros">
+            <thead>
+                <tr>
+                    <th>Modelo</th>
+                    <th>Ano</th>
+                    <th>Marca</th>
+                    <th>Quantidade</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% carros.forEach(function(carro) { %>
+                    <tr>
+                        <td><%= carro.modelo %></td>
+                        <td><%= carro.ano %></td>
+                        <td><%= carro.marca %></td>
+                        <td><%= carro.qtde_disponivel %></td>
+                    </tr>
+                <% }); %>
+            </tbody>
+        </table>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Usuário</title>
+    <link rel="stylesheet" href="carros.css">
+    <style>
+        .cadastro_usuario { margin: auto; width: 300px; display: flex; justify-content: center; align-items: center; height: 70vh; flex-direction: column; }
+        .cadastro_usuario .form { border: 1px solid #ccc; padding: 20px; border-radius: 5px; box-shadow: 3px 3px rgba(109, 109, 109, 0.26); }
+        .cadastro_usuario .cabec h2 { text-align: center; margin-bottom: 20px; }
+        .cadastro_usuario p { margin-bottom: 15px; }
+        .cadastro_usuario input { width: 100%; padding: 8px; box-sizing: border-box; }
+        .cadastro_usuario button { width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .cadastro_usuario button:hover { background-color: #218838; }
+        a { display: block; text-align: center; margin-top: 15px; color: #007bff; text-decoration: none; }
+        a:hover { text-decoration: underline; color: #218838;}
+    </style>
+</head>
+<body>
+    <div class="menu" style="text-align: center; margin-bottom: 20px;">
+        <a href="/">Voltar ao Início</a>
+    </div>
+
+    <div class="cadastro_usuario">
+        <div class="form">
+            <form method="post" action="/cadastrar_usuario">
+                <div class="cabec">
+                    <h2>Novo Usuário</h2>
+                </div>
+                <p>Login <input type="text" name="login" required></p>
+                <p>Senha <input type="password" name="senha" required></p>
+                <button type="submit">Cadastrar Usuário</button> 
+            </form>
+        </div>
+        <a href="/pag_login">Já possuo uma conta</a>
+    </div>
+    
+</body>
+</html>

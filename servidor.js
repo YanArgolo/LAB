@@ -19,6 +19,7 @@ const client = new MongoClient(uri);
 let dbo;
 let usuarios; // Esta variável será a sua collection 'usuarios' do Mongo
 let posts;
+let carros; // <--- ADICIONE ESTA LINHA AQUI!
 // --- Fim da Configuração do MongoDB ---
 
 var app = express();
@@ -44,6 +45,7 @@ async function startServer() {
     dbo = client.db("exemplo_bd");
     usuarios = dbo.collection("usuarios"); // Agora a variável 'usuarios' está pronta
     posts = dbo.collection("posts");
+    carros = dbo.collection("carros");
 
     // 3. SÓ DEPOIS de conectar, iniciamos o servidor Express
     server.listen(80);
@@ -122,43 +124,49 @@ app.get("/blog", async function(req, resp) {
 });
 // --- Suas Novas Rotas do MongoDB (Agora funcionais) ---
 
+// --- ROTA DE CADASTRAR USUÁRIO ---
 app.post("/cadastrar_usuario", function(req, resp) {
-    // [ALERTA DE SEGURANÇA]
-    // Você está salvando a senha em texto puro.
-    // Isso é muito perigoso. O ideal é usar 'bcrypt' para criar um hash da senha.
-    var data = { db_nome: req.body.nome, db_login: req.body.login, db_senha: req.body.senha };
-    
-    // A variável 'usuarios' agora funciona, pois foi definida no 'startServer'
+    // Pega os dados do formulário
+    var data = { 
+        nome: req.body.nome, 
+        login: req.body.login, 
+        senha: req.body.senha 
+    };
+
+    // Salva na coleção 'usuarios'
     usuarios.insertOne(data, function (err) {
-      if (err) {
-        resp.render('resposta_usuario', {resposta: "Erro ao cadastrar usuário!"})
-      }else {
-        resp.render('resposta_usuario', {resposta: "Post Cadastrado!"})         
-      };
+        if (err) {
+            console.log(err);
+            resp.render('resposta_usuario', {resposta: "Erro ao cadastrar usuário!"});
+        } else {
+            resp.render('resposta_usuario', {resposta: "Usuário cadastrado com sucesso!"});       
+        }
     });
-  });
+});
 
-// Rota de login do MongoDB (você chamou de /blog)
-// Rota de login do MongoDB (nome da rota e render corrigidos)
+// --- ROTA DE LOGIN (Verifica se existe) ---
 app.post("/logar_usuario", function(req, resp) {
-    // [ALERTA DE SEGURANÇA]
-    // Você está comparando a senha em texto puro.
-    var data = {db_login: req.body.login, db_senha: req.body.senha };
+    // Cria o filtro com login E senha
+    var query = { 
+        login: req.body.login, 
+        senha: req.body.senha 
+    };
 
-    usuarios.find(data).toArray(function(err, items) {
-    console.log(items);
-
-      // A verificação de erro deve vir PRIMEIRO
-      if (err) {
-        // Renderiza a página de resposta, não o blog
-        resp.render('resposta_usuario', {resposta: "Erro ao logar usuário!"})
-      } else if (items.length == 0) {
-        resp.render('resposta_usuario', {resposta: "Usuário/senha não encontrado!"})
-      } else {
-        resp.render('resposta_usuario', {resposta: "Usuário logado com sucesso!"}) 
-      };
-    });
-  });
+    // Procura no banco
+    usuarios.find(query).toArray(function(err, items) {
+        if (err) {
+            resp.render('resposta_usuario', {resposta: "Erro interno ao tentar logar!"});
+        } else if (items.length == 0) {
+            // Se a lista voltou vazia, login ou senha estão errados
+            resp.render('resposta_usuario', {resposta: "Login ou Senha incorretos!"});
+        } else {
+            // Achou o usuário!
+            // Dica: aqui você poderia redirecionar para a página de carros
+            // Mas por enquanto vamos só mostrar a mensagem de sucesso
+            resp.render('resposta_usuario', {resposta: "Login realizado com sucesso! Bem-vindo! "}); 
+        }
+    });
+});
 // --- Inicialização ---
 app.post("/cadastrar_post", async function(req, resp) {
     // 1. Verifica se a collection 'posts' foi inicializada
@@ -187,7 +195,217 @@ app.post("/cadastrar_post", async function(req, resp) {
         resp.render('resposta_usuario', {resposta: "Erro ao cadastrar o post!"});
     }
 });
-// [CORREÇÃO MONGO 6]
-// Em vez de chamar 'server.listen(80)' diretamente,
-// chamamos nossa nova função que cuida da conexão e inicialização.
+
+//cadastrando um usuário
+app.post("/cadastrar_usuario", function(req, resp) {
+    var data = { db_nome: req.body.nome, db_login: req.body.login, db_senha: req.body.senha };
+
+    usuarios.insertOne(data, function (err) {
+      console.log(err)
+      if (err) {
+        resp.render('resposta_usuario', {resposta: "Erro ao cadastrar usuário!"})
+      }else {
+        resp.render('resposta_usuario', {resposta: "Usuário cadastrado com sucesso!"})        
+      };
+    });
+   
+  });
+
+//logando um usuário
+app.post("/logar_usuario", function(req, resp) {
+    var data = {db_login: req.body.login, db_senha: req.body.senha };
+
+    usuarios.find(data).toArray(function(err, items) {
+      console.log(items);
+      if (items.length == 0) {
+        resp.render('resposta_usuario', {resposta: "Usuário/senha não encontrado!"})
+      }else if (err) {
+        resp.render('resposta_usuario', {resposta: "Erro ao logar usuário!"})
+      }else {
+        resp.render('resposta_usuario', {resposta: "Usuário logado com sucesso!"})        
+      };
+    });
+
+  });
+
+//atualizando um usuário
+app.post("/atualizar_usuario", function(req, resp) {
+    var data = { db_login: req.body.login, db_senha: req.body.senha };
+    var newData = { $set: {db_senha: req.body.novasenha} };
+
+    usuarios.updateOne(data, newData, function (err, result) {
+      console.log(result);
+      if (result.modifiedCount == 0) {
+        resp.render('resposta_usuario', {resposta: "Usuário/senha não encontrado!"})
+      }else if (err) {
+        resp.render('resposta_usuario', {resposta: "Erro ao atualizar usuário!"})
+      }else {
+        resp.render('resposta_usuario', {resposta: "Usuário atualizado com sucesso!"})        
+      };
+    });
+   
+  });
+
+//removendo um usuário
+app.post("/remover_usuario", function(req, resp) {
+    var data = { db_login: req.body.login, db_senha: req.body.senha };
+   
+    usuarios.deleteOne(data, function (err, result) {
+      console.log(result);
+      if (result.deletedCount == 0) {
+        resp.render('resposta_usuario', {resposta: "Usuário/senha não encontrado!"})
+      }else if (err) {
+        resp.render('resposta_usuario', {resposta: "Erro ao remover usuário!"})
+      }else {
+        resp.render('resposta_usuario', {resposta: "Usuário removido com sucesso!"})        
+      };
+    });
+
+  });
+
+// Rota para abrir a tela de cadastro de usuário
+app.get("/pag_cadastro_usuario", function(req, resp) {
+    resp.render('form_cadastro_usuario');
+});
+
+// Rota para abrir a tela de login
+app.get("/pag_login", function(req, resp) {
+    resp.render('form_login');
+});
+
+//Listar carros
+app.get("/listar_carros", async function(req, resp) {
+    const listaDeCarros = await carros.find({}).toArray();
+    
+    // Mudamos de 'adm_carros' para 'listar_carros'
+    resp.render('listar_carros', { carros: listaDeCarros });
+});
+
+// Rota para mostrar o formulário de cadastro
+app.get("/abrir_cadastro", function(req, resp) {
+    resp.render('cadastro_carros');
+});
+
+app.get("/abrir_gerencia", function(req, resp) {
+    resp.render('gerenciar_estoque');
+});
+
+//cadastrando um carro
+app.post("/cadastrar_carro", function(req, resp) {
+    // Na rota /cadastrar_carro
+var data = { 
+    modelo: req.body.modelo,
+    ano: parseInt(req.body.ano),            // <--- CONVERTER PARA NÚMERO
+    marca: req.body.marca,
+    qtde_disponivel: parseInt(req.body.quantidade) // <--- CONVERTER PARA NÚMERO
+};
+
+    carros.insertOne(data, function (err) {
+      console.log(err)
+      if (err) {
+        resp.render('resposta_usuario', {resposta: "Erro ao cadastrar carro!"})
+      }else {
+        resp.render('resposta_usuario', {resposta: "Carro cadastrado com sucesso!"})        
+      };
+    });
+   
+  });
+
+
+// --- Rota de Remover
+app.post("/remover_carro", function(req, resp) {
+    
+    // 1. Cria o filtro convertendo o ANO para número
+    var data = { 
+        modelo: req.body.modelo,
+        ano: parseInt(req.body.ano), // <--- O segredo está aqui!
+        marca: req.body.marca
+    };
+
+    // 2. Tenta apagar
+    carros.deleteOne(data, function (err, result) {
+        console.log(err);
+        if (err) {
+            resp.render('resposta_usuario', {resposta: "Erro ao remover carro!"});
+        }
+        else if (result.deletedCount == 0) {
+            // Se não achou nada para apagar
+            resp.render('resposta_usuario', {resposta: "Carro não encontrado!"});
+        }
+        else {
+            resp.render('resposta_usuario', {resposta: "Carro removido com sucesso!"});       
+        }
+    });
+});
+
+// --- Rota de Atualizar (Separada) ---
+// --- Rota de Atualizar (CORRIGIDA COM PARSEINT) ---
+app.post("/atualizar_carro", function(req, resp) {
+    
+    // 1. O Filtro: Converte o ANO para número para bater com o banco
+    var filtro = { 
+        modelo: req.body.modelo_antigo,
+        ano: parseInt(req.body.ano_antigo), // <--- IMPORTANTE: parseInt aqui
+        marca: req.body.marca_antiga
+    };
+
+    var novosDados = {};
+
+    // 2. Verificações: Se tiver dados novos, converte números também
+    if (req.body.marca_nova) { 
+        novosDados.marca = req.body.marca_nova; 
+    }
+    if (req.body.modelo_novo) { 
+        novosDados.modelo = req.body.modelo_novo; 
+    }
+    if (req.body.ano_novo) { 
+        novosDados.ano = parseInt(req.body.ano_novo); // <--- parseInt aqui
+    }
+    if (req.body.nova_quantidade) { 
+        novosDados.qtde_disponivel = parseInt(req.body.nova_quantidade); // <--- parseInt aqui
+    }
+
+    // 3. Executa a atualização
+    carros.updateOne(filtro, { $set: novosDados }, function (err, result) {
+        if (err) {
+            resp.render('resposta_usuario', {resposta: "Erro técnico ao atualizar!"});
+        } else if (result.matchedCount == 0) {
+            // Se cair aqui, é porque o filtro não bateu (Verifique se digitou Marca/Modelo/Ano exatos)
+            resp.render('resposta_usuario', {resposta: "Carro não encontrado para atualização!"});
+        } else {
+            resp.render('resposta_usuario', {resposta: "Carro atualizado com sucesso!"});
+        }
+    });
+});
+
+// --- Rota de Vender (Separada e Segura) ---
+app.post("/vender_carro", async function(req, resp) {
+   // Na rota /vender_carro
+    var filtro = { 
+        marca: req.body.marca,
+        modelo: req.body.modelo,
+        ano: parseInt(req.body.ano)  // <--- O Filtro também precisa ser número
+    };
+
+    try {
+        // Verifica se o carro existe
+        const carroEncontrado = await carros.findOne(filtro);
+
+        if (!carroEncontrado) {
+            return resp.render('resposta_usuario', {resposta: "Carro não encontrado! Verifique os dados."});
+        }
+
+        // Verifica estoque e vende
+        if (carroEncontrado.qtde_disponivel > 0) {
+            await carros.updateOne(filtro, { $inc: { qtde_disponivel: -1 } });
+            resp.render('resposta_usuario', {resposta: "Venda realizada com sucesso!"});
+        } else {
+            resp.render('resposta_usuario', {resposta: "ESGOTADO! Veículo sem estoque."});
+        }
+
+    } catch (err) {
+        console.log("ERRO NO TERMINAL:", err); // Isso vai mostrar o erro real no terminal
+        resp.render('resposta_usuario', {resposta: "Erro no servidor. Olhe o terminal para detalhes."});
+    }
+});
 startServer();
